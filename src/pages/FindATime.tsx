@@ -9,7 +9,8 @@ import { fromMinutes, toMinutes } from '../lib/time'
 export default function FindATime() {
   const queryClient = useQueryClient()
   const [date, setDate] = useState(() => format(new Date(), 'yyyy-MM-dd'))
-  const [duration, setDuration] = useState(30)
+  const [durationText, setDurationText] = useState('30')
+  const duration = Math.min(540, Math.max(5, Math.round(Number(durationText)) || 5))
   const [attendees, setAttendees] = useState<string[]>([])
   const [message, setMessage] = useState('')
 
@@ -73,9 +74,10 @@ export default function FindATime() {
           <input
             type="number"
             min={5}
+            max={540}
             step={5}
-            value={duration}
-            onChange={(e) => setDuration(Math.max(5, Number(e.target.value) || 5))}
+            value={durationText}
+            onChange={(e) => setDurationText(e.target.value)}
           />
         </label>
       </div>
@@ -106,7 +108,14 @@ export default function FindATime() {
               ? `No common slot of ${duration} minutes.`
               : `${free.length} free slot${free.length === 1 ? '' : 's'} of at least ${duration} minutes. Use arrow keys to move, Enter to book.`}
           </p>
-          <Timeline rows={rows} free={free} onPick={(slot) => booking.mutate(slot)} />
+          <Timeline
+            rows={rows}
+            free={free}
+            busy={booking.isPending}
+            onPick={(slot) => {
+              if (!booking.isPending) booking.mutate(slot)
+            }}
+          />
         </>
       )}
     </section>

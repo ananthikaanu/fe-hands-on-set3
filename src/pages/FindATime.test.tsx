@@ -106,3 +106,34 @@ test('moves between slots with arrow keys and books with Enter, showing conflict
     expect(vi.mocked(getBookingsForPeople).mock.calls.length).toBeGreaterThan(callsBefore),
   )
 })
+
+test('books only once when Enter is pressed again while a booking is in flight', async () => {
+  vi.mocked(getBookingsForPeople).mockResolvedValue([])
+  vi.mocked(bookForGroup).mockReturnValue(new Promise(() => {}))
+  const user = userEvent.setup()
+  renderPage()
+  await user.click(await screen.findByLabelText('Alice'))
+
+  const slot = await screen.findByRole('button', { name: 'Free 09:00 to 18:00' })
+  slot.focus()
+  await user.keyboard('{Enter}')
+  await waitFor(() => expect(slot).toHaveAttribute('aria-disabled', 'true'))
+  await user.keyboard('{Enter}')
+
+  expect(bookForGroup).toHaveBeenCalledTimes(1)
+})
+
+test('lets the duration field be cleared and retyped', async () => {
+  vi.mocked(getBookingsForPeople).mockResolvedValue([booking(['a@x.com'], '09:40', '18:00')])
+  const user = userEvent.setup()
+  renderPage()
+  await user.click(await screen.findByLabelText('Alice'))
+  await screen.findByRole('button', { name: 'Free 09:00 to 09:40' })
+
+  const input = screen.getByLabelText('Duration (minutes)')
+  await user.clear(input)
+  await user.type(input, '45')
+
+  expect(input).toHaveValue(45)
+  expect(await screen.findByText('No common slot of 45 minutes.')).toBeInTheDocument()
+})

@@ -7,6 +7,7 @@ type Row = { id: string; label: string; busy: Interval[] }
 type Props = {
   rows: Row[]
   free: Interval[]
+  busy?: boolean
   onPick: (slot: Interval) => void
 }
 
@@ -18,7 +19,7 @@ const position = (block: Interval) => ({
   width: `${((block.end - block.start) / SPAN) * 100}%`,
 })
 
-export default function Timeline({ rows, free, onPick }: Props) {
+export default function Timeline({ rows, free, busy = false, onPick }: Props) {
   const [active, setActive] = useState(0)
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
   const current = Math.min(active, Math.max(free.length - 1, 0))
@@ -74,7 +75,7 @@ export default function Timeline({ rows, free, onPick }: Props) {
       ))}
       <div className="timeline-row timeline-free-row">
         <span className="timeline-label">Free</span>
-        <div className="timeline-track" role="toolbar" aria-label="Free slots">
+        <div className="timeline-track" role="toolbar" aria-label="Free slots" aria-busy={busy}>
           {free.map((slot, i) => (
             <button
               key={`${slot.start}-${slot.end}`}
@@ -85,6 +86,7 @@ export default function Timeline({ rows, free, onPick }: Props) {
               className="timeline-free"
               style={position(slot)}
               tabIndex={i === current ? 0 : -1}
+              aria-disabled={busy}
               aria-label={`Free ${fromMinutes(slot.start)} to ${fromMinutes(slot.end)}`}
               onFocus={() => setActive(i)}
               onKeyDown={(event) => onKeyDown(event, i)}
