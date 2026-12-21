@@ -13,7 +13,9 @@ export default function RoomBooking() {
   const [cancelError, setCancelError] = useState('')
 
   const roomsQuery = useQuery({ queryKey: ['rooms'], queryFn: getRooms })
-  const roomId = params.get('room') ?? roomsQuery.data?.[0]?.id ?? ''
+  const requestedRoom = params.get('room')
+  const roomId =
+    roomsQuery.data?.find((room) => room.id === requestedRoom)?.id ?? roomsQuery.data?.[0]?.id ?? ''
   const date = params.get('date') ?? today
   const bookingsKey = ['bookings', roomId, date]
 
@@ -106,13 +108,15 @@ export default function RoomBooking() {
         ))}
       </ul>
 
-      <BookingForm
-        key={`${roomId}-${date}`}
-        bookings={bookings}
-        onSubmit={async (values) => {
-          await create.mutateAsync(values)
-        }}
-      />
+      {bookingsQuery.isSuccess && (
+        <BookingForm
+          key={`${roomId}-${date}`}
+          bookings={bookings}
+          onSubmit={async (values) => {
+            await create.mutateAsync(values)
+          }}
+        />
+      )}
     </section>
   )
 }
