@@ -36,13 +36,3 @@ export function findFreeSlots(
   return free
 }
 
-export function toMinutes(hhmm: string): number {
-  const [h, m] = hhmm.split(':').map(Number)
-  return h * 60 + m
-}
-
-export function formatMinutes(minutes: number): string {
-  const h = String(Math.floor(minutes / 60)).padStart(2, '0')
-  const m = String(minutes % 60).padStart(2, '0')
-  return `${h}:${m}`
-}

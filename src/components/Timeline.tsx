@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { DAY_END, DAY_START, formatMinutes, type Interval } from '../lib/freeSlots'
+import { DAY_END, DAY_START, type Interval } from '../lib/freeSlots'
+import { fromMinutes } from '../lib/time'
 
 type Row = { id: string; label: string; busy: Interval[] }
 
@@ -51,7 +52,7 @@ export default function Timeline({ rows, free, onPick }: Props) {
         <div className="timeline-track timeline-hours" aria-hidden="true">
           {HOURS.map((hour) => (
             <span key={hour} style={{ left: `${((hour - DAY_START) / SPAN) * 100}%` }}>
-              {formatMinutes(hour)}
+              {fromMinutes(hour)}
             </span>
           ))}
         </div>
@@ -65,7 +66,7 @@ export default function Timeline({ rows, free, onPick }: Props) {
                 key={i}
                 className="timeline-busy"
                 style={position(block)}
-                title={`Busy ${formatMinutes(block.start)} to ${formatMinutes(block.end)}`}
+                title={`Busy ${fromMinutes(block.start)} to ${fromMinutes(block.end)}`}
               />
             ))}
           </div>
@@ -84,7 +85,7 @@ export default function Timeline({ rows, free, onPick }: Props) {
               className="timeline-free"
               style={position(slot)}
               tabIndex={i === current ? 0 : -1}
-              aria-label={`Free ${formatMinutes(slot.start)} to ${formatMinutes(slot.end)}`}
+              aria-label={`Free ${fromMinutes(slot.start)} to ${fromMinutes(slot.end)}`}
               onFocus={() => setActive(i)}
               onKeyDown={(event) => onKeyDown(event, i)}
               onClick={() => onPick(slot)}

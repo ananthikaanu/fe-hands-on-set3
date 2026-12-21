@@ -3,7 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import Timeline from '../components/Timeline'
 import { bookForGroup, getBookingsForPeople, getPeople } from '../api/mockApi'
-import { findFreeSlots, formatMinutes, toMinutes, type Interval } from '../lib/freeSlots'
+import { findFreeSlots, type Interval } from '../lib/freeSlots'
+import { fromMinutes, toMinutes } from '../lib/time'
 
 export default function FindATime() {
   const queryClient = useQueryClient()
@@ -40,8 +41,8 @@ export default function FindATime() {
     mutationFn: (slot: Interval) =>
       bookForGroup({
         date,
-        start: formatMinutes(slot.start),
-        end: formatMinutes(slot.start + duration),
+        start: fromMinutes(slot.start),
+        end: fromMinutes(slot.start + duration),
         attendees,
       }),
     onSuccess: (result) => {
